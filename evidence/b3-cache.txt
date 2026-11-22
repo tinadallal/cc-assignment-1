@@ -1,0 +1,74 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.b3
+#1 transferring dockerfile: 784B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 118B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 1.56kB done
+#4 DONE 0.0s
+
+#5 [builder 1/4] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#5 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b done
+#5 DONE 0.0s
+
+#6 [builder 2/4] WORKDIR /app
+#6 CACHED
+
+#7 [builder 3/4] COPY . .
+#7 DONE 0.0s
+
+#8 [builder 4/4] RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+#8 1.057 Collecting flask==3.1.0 (from -r requirements.txt (line 1))
+#8 1.098   Downloading flask-3.1.0-py3-none-any.whl.metadata (2.7 kB)
+#8 1.126 Collecting Werkzeug>=3.1 (from flask==3.1.0->-r requirements.txt (line 1))
+#8 1.135   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#8 1.154 Collecting Jinja2>=3.1.2 (from flask==3.1.0->-r requirements.txt (line 1))
+#8 1.164   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#8 1.181 Collecting itsdangerous>=2.2 (from flask==3.1.0->-r requirements.txt (line 1))
+#8 1.190   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#8 1.210 Collecting click>=8.1.3 (from flask==3.1.0->-r requirements.txt (line 1))
+#8 1.219   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#8 1.235 Collecting blinker>=1.9 (from flask==3.1.0->-r requirements.txt (line 1))
+#8 1.246   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#8 1.301 Collecting MarkupSafe>=2.0 (from Jinja2>=3.1.2->flask==3.1.0->-r requirements.txt (line 1))
+#8 1.311   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#8 1.324 Downloading flask-3.1.0-py3-none-any.whl (102 kB)
+#8 1.346 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#8 1.354 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#8 1.369 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#8 1.377 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#8 1.388 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#8 1.400 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#8 1.418 Installing collected packages: MarkupSafe, itsdangerous, click, blinker, Werkzeug, Jinja2, flask
+#8 1.645 Successfully installed Jinja2-3.1.6 MarkupSafe-3.0.4 Werkzeug-3.1.9 blinker-1.9.0 click-8.5.1 flask-3.1.0 itsdangerous-2.2.0
+#8 1.645 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 1.756 
+#8 1.756 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#8 1.756 [notice] To update, run: pip install --upgrade pip
+#8 DONE 1.8s
+
+#9 [stage-1 3/5] RUN useradd --create-home --uid 10001 appuser  && mkdir /data  && chown appuser:appuser /data
+#9 CACHED
+
+#10 [stage-1 4/5] COPY --from=builder /install /usr/local
+#10 DONE 0.0s
+
+#11 [stage-1 5/5] COPY app.py .
+#11 DONE 0.0s
+
+#12 exporting to image
+#12 exporting layers 0.1s done
+#12 exporting manifest sha256:759c9a3bd2cf0c8fada2dee89756987074a97df9e9f4352f481458c513c8107a done
+#12 exporting config sha256:586f22037f11f74dee28198659b82e35f9cd59431e95010cb252cf234066f4f6 done
+#12 exporting attestation manifest sha256:29c8469a8e28228aa3011ce09902931b0da6941f313080b7b4fc7a385cb1817f done
+#12 exporting manifest list sha256:daadc84241d4ad3204994fe6c52f37090022b7ae84544a985237bcd86efb1f29 done
+#12 naming to docker.io/library/cc-demo:b3 done
+#12 DONE 0.1s
