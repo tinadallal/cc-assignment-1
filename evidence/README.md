@@ -1,74 +1,27 @@
 # Evidence
 
-Put your captures here as you work. Both Part B and Part C evidence disappear the moment
-you close the terminal or delete the resource group.
+Everything here is captured terminal output from my own runs, kept as text.
 
-Commit this folder. It is graded.
-
-## What to capture
-
-**Part B — from your own builds:**
+## Part A — the container works (local)
 
 | File | What it holds |
 |:--|:--|
-| `b1-sizes.txt` | `docker image ls` for all three builds, and `docker history` for each |
-| `b2-cache.txt` | Full build output after changing one line of `app.py` |
-| `b3-cache.txt` | Same change, built against your reordered Dockerfile |
+| `a-checks.txt` | Clean build, all three endpoints, `docker exec id` (uid 10001), `GREETING` override, counter surviving `docker rm -f` on the named volume `ccdata`, `EXPOSE` and `User` from `docker inspect` |
 
-For B1 you need the three images side by side. Tag them so the table reads itself:
-
-```bash
-docker build -f Dockerfile.a -t cc-demo:a . && \
-docker build -f Dockerfile.b -t cc-demo:b . && \
-docker build -f Dockerfile   -t cc-demo:c . && \
-docker image ls cc-demo | tee evidence/b1-sizes.txt
-
-for t in a b c; do
-  echo "=== $t ===" >> evidence/b1-sizes.txt
-  docker history cc-demo:$t --no-trunc --format '{{.Size}}\t{{.CreatedBy}}' \
-    >> evidence/b1-sizes.txt
-done
-```
-
-```bash
-docker build -t cc-demo:1.0 . 2>&1 | tee evidence/b2-cache.txt
-```
-
-Use `--progress=plain` if your build output collapses the steps and hides the `CACHED`
-markers.
-
-**Part C — proof it ran in Azure:**
+## Part B — layers and cache
 
 | File | What it holds |
 |:--|:--|
-| `c1-acr.txt` | `az acr repository show-tags` — your image in the registry |
-| `c2-aci.txt` | `az container show` output, including the public IP |
-| `c3-request.txt` | `curl` against that public IP, with the response body |
-| `c4-secure-var.txt` | The secure variable reading `null` in `az container show` |
+| `b1-sizes.txt` | Image sizes for builds A, B and C and `docker history` for each (re-measured 13 Dec 2026, native arm64) |
+| `b2-cache.txt` | `--progress=plain` build after a one-line change to `app.py`: everything `CACHED` except `COPY app.py` |
+| `b3-cache.txt` | Same change against `Dockerfile.b3` (`COPY . .` before `pip install`): pip re-runs |
 
-## Screenshots
+## Part C — Azure (13 Dec 2026, France Central, resource group since deleted)
 
-**Screenshots are welcome, and for Part C they are encouraged.** A portal view of the
-image in ACR or the running container group shows something `az` output does not: that you
-looked at the thing you built. Include both if you like — they cost you nothing and they
-make your Part C easy to believe.
-
-Name them like the captures above, `c2-aci.png` and so on, and put them here.
-
-Two rules:
-
-- **Terminal output goes in as text, not as a picture of text.** It is searchable, it
-  diffs, and it survives being read on a phone. A screenshot of a terminal is the one
-  screenshot that makes your evidence worse.
-- **Read the screenshot before you commit it.** Registry passwords, connection strings and
-  access keys all render perfectly well in a portal blade. Crop or redact them. A
-  credential in a screenshot counts as a committed credential.
-
-## Before you submit
-
-Check nothing here was silently ignored by git:
-
-```bash
-git status --ignored evidence/
-git ls-files evidence/          # every file you expect should be listed
-```
+| File | What it holds |
+|:--|:--|
+| `c1-acr.txt` | `az acr repository show-tags` — `cc-demo:1.0` in `crcca1tinadallal` |
+| `c2-aci.txt` | `az container show`: Running, public IP, managed-identity pull with `password: null`; container logs |
+| `c3-request.txt` | `curl` to the container: all three endpoints answering, including the secure greeting |
+| `c4-secure-var.txt` | `GREETING` reads `null` through the control plane |
+| `c5-ephemeral.txt` | Counter back to 1 after `az container restart`: ACI storage is ephemeral |
