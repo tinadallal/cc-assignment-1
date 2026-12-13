@@ -1,0 +1,44 @@
+$ docker rm -f a1 >/dev/null 2>&1; docker volume rm -f ccdata >/dev/null
+
+$ docker build -q -t cc-demo:1.0 .
+sha256:f8ef948a521d59b8c629737eab79b8cd868ad4b082a50586311f40a1664bfd36
+
+$ docker run -d --name a1 -p 8080:8000 -v ccdata:/data cc-demo:1.0
+2bfa7402c645b9bd63ca33868badcd059d12ec48e89eb1c9727ed41bdae27af7
+
+$ curl -s localhost:8080/
+{"greeting":"Hello from the container","hostname":"2bfa7402c645"}
+
+$ curl -s localhost:8080/count
+{"count":1,"stored_in":"/data/counter.json"}
+
+$ curl -s localhost:8080/count
+{"count":2,"stored_in":"/data/counter.json"}
+
+$ curl -s localhost:8080/healthz
+{"status":"ok"}
+
+$ docker exec a1 id
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+
+$ docker rm -f a1
+a1
+
+$ docker run -d --name a1 -p 8080:8000 -v ccdata:/data -e GREETING="Hola desde Segovia" cc-demo:1.0
+c963a2b327151d8b5c6e76b47dc07ecbed35de5d21dafe55b23397d82a12c919
+
+$ curl -s localhost:8080/
+{"greeting":"Hola desde Segovia","hostname":"c963a2b32715"}
+
+$ curl -s localhost:8080/count
+{"count":3,"stored_in":"/data/counter.json"}
+
+$ docker inspect cc-demo:1.0 --format 'ExposedPorts={{.Config.ExposedPorts}} User={{.Config.User}}'
+ExposedPorts=map[8000/tcp:{}] User=appuser
+
+$ docker volume inspect ccdata --format '{{.Name}} driver={{.Driver}}'
+ccdata driver=local
+
+$ docker rm -f a1
+a1
+
