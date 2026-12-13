@@ -1,0 +1,6 @@
+$ curl -s http://cc-a1-tinadallal.francecentral.azurecontainer.io:8000/count
+{"count":3,"stored_in":"/data/counter.json"}
+$ az container restart -g rg-cc-a1-tinadallal -n aci-cc-a1
+$ curl -s http://cc-a1-tinadallal.francecentral.azurecontainer.io:8000/count   # after restart
+{"count":1,"stored_in":"/data/counter.json"}
+# The counter starts again from 1: the ACI filesystem is ephemeral and there is no docker volume in Azure.

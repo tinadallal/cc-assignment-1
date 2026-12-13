@@ -1,0 +1,33 @@
+$ az container show -g rg-cc-a1-tinadallal -n aci-cc-a1 --query '{name:name,state:instanceView.state,image:containers[0].image,ip:ipAddress.ip,fqdn:ipAddress.fqdn,ports:ipAddress.ports[0].port,os:osType,identity:identity.type,imageRegistryCredentials:imageRegistryCredentials}' -o json
+{
+  "fqdn": "cc-a1-tinadallal.francecentral.azurecontainer.io",
+  "identity": "UserAssigned",
+  "image": "crcca1tinadallal.azurecr.io/cc-demo:1.0",
+  "imageRegistryCredentials": [
+    {
+      "identity": "/subscriptions/f554b2c2-db55-44b1-b269-c9312e547820/resourcegroups/rg-cc-a1-tinadallal/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-cc-a1",
+      "identityUrl": null,
+      "isDelegatedIdentity": false,
+      "password": null,
+      "server": "crcca1tinadallal.azurecr.io",
+      "username": null
+    }
+  ],
+  "ip": "20.19.10.114",
+  "name": "aci-cc-a1",
+  "os": "Linux",
+  "ports": 8000,
+  "state": "Running"
+}
+
+$ az container logs -g rg-cc-a1-tinadallal -n aci-cc-a1
+listening on port 8000
+ * Serving Flask app 'app'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8000
+ * Running on http://192.168.0.96:8000
+[33mPress CTRL+C to quit[0m
+
+

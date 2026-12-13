@@ -1,0 +1,52 @@
+# Public IP 20.19.10.114, DNS name cc-a1-tinadallal.francecentral.azurecontainer.io. On the IE campus network, requests to the bare IP:8000 are
+# intercepted by the campus proxy ('Web Page Blocked', HTTP 503 from the proxy, not the app);
+# the same container answers through its Azure DNS name, which resolves to that public IP.
+$ dig +short cc-a1-tinadallal.francecentral.azurecontainer.io
+20.19.10.114
+
+$ curl -s -i http://cc-a1-tinadallal.francecentral.azurecontainer.io:8000/
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.16
+Date: Sun, 13 Dec 2026 11:58:46 GMT
+Content-Type: application/json
+Content-Length: 107
+Connection: close
+
+{"greeting":"Hello from ACI - Tina, Segovia (secure env var)","hostname":"SandboxHost-639327598728587430"}
+
+
+$ curl -s -i http://cc-a1-tinadallal.francecentral.azurecontainer.io:8000/count
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.16
+Date: Sun, 13 Dec 2026 11:58:46 GMT
+Content-Type: application/json
+Content-Length: 45
+Connection: close
+
+{"count":1,"stored_in":"/data/counter.json"}
+
+
+$ curl -s -i http://cc-a1-tinadallal.francecentral.azurecontainer.io:8000/count
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.16
+Date: Sun, 13 Dec 2026 11:58:47 GMT
+Content-Type: application/json
+Content-Length: 45
+Connection: close
+
+{"count":2,"stored_in":"/data/counter.json"}
+
+
+$ curl -s -i http://cc-a1-tinadallal.francecentral.azurecontainer.io:8000/healthz
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.16
+Date: Sun, 13 Dec 2026 11:58:47 GMT
+Content-Type: application/json
+Content-Length: 16
+Connection: close
+
+{"status":"ok"}
+
+
+$ curl -s -o /dev/null -w '%{http_code}' http://20.19.10.114:8000/   # bare IP, intercepted by the campus proxy
+503

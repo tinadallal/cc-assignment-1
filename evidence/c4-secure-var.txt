@@ -1,0 +1,21 @@
+$ az container show -g rg-cc-a1-tinadallal -n aci-cc-a1 --query 'containers[0].environmentVariables' -o json
+[
+  {
+    "name": "DATA_DIR",
+    "secureValue": null,
+    "value": "/data"
+  },
+  {
+    "name": "PORT",
+    "secureValue": null,
+    "value": "8000"
+  },
+  {
+    "name": "GREETING",
+    "secureValue": null,
+    "value": null
+  }
+]
+
+# GREETING was passed with --secure-environment-variables: the control plane returns value null
+# (and secureValue null), yet the running app received it - see the greeting in c3-request.txt.
