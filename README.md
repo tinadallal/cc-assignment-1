@@ -285,8 +285,11 @@ the digest, scan the image in CI, and restrict the container's public exposure (
 gateway) instead of a public IP on port 8000.
 
 ## AI use
-I used Claude (Anthropic) through Claude Code as an assistant for this assignment. It helped me structure and edit the README, explained the deployment commands and helped fix errors, ran some of the commands with me, and showed me how to inspect the B1 layer using`docker save`.
-I ran the other deployment commands, collected the evidence and examined pip's layer myself. All numbers come from my own builds and Azure deployment, and are saved in `evidence/`. I reviewed and understand every command and explanation.
+I used Claude (Anthropic) through Claude Code as an assistant for this assignment. 
+It helped me structure and edit the README, explained the deployment commands and helped fix errors, ran some of the commands with me,
+and showed me how to inspect the B1 layer using`docker save`.
+I ran the other deployment commands, collected the evidence and examined pip's layer myself.
+All numbers come from my own builds and Azure deployment, and are saved in `evidence/`. I reviewed and understand every command and explanation.
 
 ## Sources
 
