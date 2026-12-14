@@ -1,0 +1,25 @@
+# Captured 2026-12-14. Derived numbers for README B1, computed from evidence/b1-sizes.txt and from the
+# pip layer of cc-demo:b (image id f3204703679b, same image as in b1-sizes.txt), extracted with docker save.
+
+$ awk (sum the docker history size column per image in evidence/b1-sizes.txt; kB/MB -> MB)
+A 1231.1 MB
+B 175.2 MB
+C 165.6 MB
+A-B 1055.9 MB (85.8% of A)
+B-C 9.6 MB (5.5% of B)
+(A-B)/(B-C) = 110
+
+$ docker save cc-demo:b -o b.tar && tar xf b.tar -C x   # layer containing site-packages/flask:
+blobs/sha256/9d2ddcb86c6aee81e8bcb2a8045a367e8dbd8c329be41d0c269c2ddb06df12c6  (4997627 bytes compressed)
+$ tar xzf <that blob> -C L && cd L   # sizes = sum of file sizes (stat -f %z), MB = 10^6 bytes
+all files in the layer:                                   13.07 MB
+site-packages except pip/ (Flask + 6 deps, incl. .pyc):   4.96 MB
+site-packages/pip/ (only __pycache__ .pyc files):         3.93 MB
+  non-__pycache__ files under site-packages/pip/:         0
+usr/local/lib/python3.12 outside site-packages (stdlib .pyc): 4.17 MB
+other files: ./usr/local/bin/flask 
+
+$ awk (base-layer differences A vs B, from the history lines in evidence/b1-sizes.txt)
+Debian base 156MB - 110MB = 46 MB
+CPython build 74.4MB - 44.7MB = 29.7 MB
+slim ca-certificates/netbase layer 4.98MB ~ 5.0 MB

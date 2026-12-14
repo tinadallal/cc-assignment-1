@@ -48,7 +48,8 @@ chooses the host port at run time; the image only declares `EXPOSE 8000`.
 `docker build --platform linux/amd64 ...`. On my machine Docker Desktop had no amd64 emulation
 (`exec format error`) and `az acr build` is blocked on student subscriptions
 (`TasksOperationsNotAllowed`), so I registered QEMU once with
-`docker run --privileged --rm tonistiigi/binfmt --install amd64`.
+`docker run --privileged --rm tonistiigi/binfmt --install amd64`. The pushed image is
+`linux/amd64` ([`evidence/c6-arch.txt`](evidence/c6-arch.txt)).
 
 ### Why the Dockerfile looks like this
 
@@ -88,16 +89,18 @@ inflates every image and does not change the comparison.
 
 | Build | Base | Stages | Size (sum of layers) |
 |:--|:--|--:|--:|
-| A — single-stage, full base | `python:3.12` | 1 | 1,231.2 MB |
+| A — single-stage, full base | `python:3.12` | 1 | 1,231.1 MB |
 | B — single-stage, slim base | `python:3.12-slim` | 1 | 175.2 MB |
 | C — my `Dockerfile` | `python:3.12-slim` | 2 | 165.6 MB |
 
 | Step | Saves | What left the image |
 |:--|--:|:--|
-| A → B | **1,056 MB** (86 % of A) | Debian's build toolchain and its development libraries |
-| B → C | **9.7 MB** (5.5 % of B) | Bytecode that pip wrote while it ran |
+| A → B | **1,055.9 MB** (85.8 % of A) | Debian's build toolchain and its development libraries |
+| B → C | **9.6 MB** (5.5 % of B) | Bytecode that pip wrote while it ran |
 
 Evidence: [`evidence/b1-sizes.txt`](evidence/b1-sizes.txt) (full `docker history` for all three).
+The sums, differences and the pip-layer breakdown below are computed in
+[`evidence/b1-attribution.txt`](evidence/b1-attribution.txt).
 
 **A → B did roughly 110 times more work than B → C.** Both builds A and B install Flask into a
 15.5 MB layer. Everything else that separates them is in the base image. The layers present
@@ -113,7 +116,7 @@ in A and absent from B are:
 | CPython build | 74.4 MB vs 44.7 MB | Slim links with `-Wl,--strip-all`, which removes debug symbols (+29.7 MB) |
 
 Added up: 693 + 208 + 63.7 + 20.5 + 46 + 29.7 − 5.0 (slim's own `ca-certificates`/`tzdata`
-layer) ≈ 1,056 MB, which matches the difference. `python:3.12` is the `buildpack-deps` image:
+layer) ≈ 1,055.9 MB, which matches the difference. `python:3.12` is the `buildpack-deps` image:
 it is built to *compile things*. This application compiles nothing, so all of that was dead
 weight.
 
@@ -122,14 +125,15 @@ place (its CPython layer purges the compilers in the same `RUN`), and Flask's de
 are pure-Python or ship pre-built wheels. So there is no toolchain for multi-stage to leave
 behind. I extracted B's pip layer from `docker save` to see what *is* in it:
 
-| In B's 15.5 MB pip layer (13.1 MB of files) | Size |
+| In B's 15.5 MB pip layer (13.07 MB of files) | Size |
 |:--|--:|
-| Flask, Werkzeug, Jinja2, Click, MarkupSafe, itsdangerous, blinker | ~4.9 MB |
-| `site-packages/pip/**/__pycache__`: pip compiling **its own** modules to `.pyc` as it ran | 3.9 MB |
-| `lib/python3.12/__pycache__`, `email/`, `logging/`, `http/`, `urllib/` … : stdlib modules pip imported, compiled to `.pyc` | ~4.2 MB |
+| Flask, Werkzeug, Jinja2, Click, MarkupSafe, itsdangerous, blinker | 4.96 MB |
+| `site-packages/pip/**/__pycache__`: pip compiling **its own** modules to `.pyc` as it ran | 3.93 MB |
+| `lib/python3.12/__pycache__`, `email/`, `logging/`, `http/`, `urllib/` … : stdlib modules pip imported, compiled to `.pyc` | 4.17 MB |
 
-C's final stage copies only `/install` (5.85 MB: the packages plus their own `.pyc`). The
-~9.7 MB of bytecode that running pip scattered over `/usr/local/lib` stays in the builder.
+C's final stage copies only `/install` (5.85 MB: the packages plus their own `.pyc`). Most of
+the 9.6 MB difference is the 3.93 + 4.17 MB of bytecode that running pip scattered over
+`/usr/local/lib`, which stays in the builder.
 pip *itself* is still in C, because it is part of the slim base layer.
 
 **When B → C would be far larger:** when the build step needs a toolchain that the runtime
@@ -142,7 +146,7 @@ does not. Two examples:
   they link against.
 - **A compiled language.** In a Go service (`patterns/go-static` in the labs repo) the builder
   is the ~800 MB `golang` image and the final stage can be `scratch` with a ~10 MB static
-  binary: a 98 % saving.
+  binary: a 98 % saving (typical published sizes, not measured in this assignment).
 
 What makes the difference is the ratio of *what you need to build* to *what you need to run*.
 For this app that ratio is close to 1.
@@ -290,9 +294,12 @@ It helped me structure and edit the README, explained the deployment commands an
 and showed me how to inspect the B1 layer using`docker save`.
 I ran the other deployment commands, collected the evidence and examined pip's layer myself.
 All numbers come from my own builds and Azure deployment, and are saved in `evidence/`. I reviewed and understand every command and explanation.
+A final audit/fix pass of the README and evidence consistency was done with an AI coding agent (Claude Code) on 14 Dec 2026.
 
 ## Sources
 
 - Course labs repository, `session-04/README.md` (ACR/ACI with managed identity, secure env vars).
-- Docker documentation, *Build cache* and *Multi-stage builds*.
-- `tonistiigi/binfmt` (Docker's QEMU installer), used to build `linux/amd64` on Apple Silicon.
+- Docker documentation, *Build cache* (https://docs.docker.com/build/cache/) and *Multi-stage builds* (https://docs.docker.com/build/building/multi-stage/).
+- `tonistiigi/binfmt` (Docker's QEMU installer, https://github.com/tonistiigi/binfmt), used to build `linux/amd64` on Apple Silicon.
+- Azure docs, secure environment variables in ACI: https://learn.microsoft.com/azure/container-instances/container-instances-environment-variables
+- Azure docs, ACI pulling from ACR with a managed identity: https://learn.microsoft.com/azure/container-instances/using-azure-container-registry-mi

@@ -1,0 +1,4 @@
+# Captured 2026-12-14 from the local copy of the pushed tag. Its image id 382b13aae66f matches the first
+# manifest digest listed for cc-demo in evidence/c1-acr.txt (sha256:382b13aae66f...).
+$ docker image inspect crcca1tinadallal.azurecr.io/cc-demo:1.0 --format '{{.Id}} {{.Os}}/{{.Architecture}}'
+sha256:382b13aae66f3ac3587abc0460fc1ca0fb11412274ea275acc1dd4fcbebd3d1b linux/amd64
